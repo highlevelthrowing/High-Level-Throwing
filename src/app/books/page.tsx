@@ -70,6 +70,12 @@ export default async function BooksPage() {
                   <QuickAddButton
                     variantId={book.variants[0].id}
                     availableForSale={book.variants[0].availableForSale}
+                    item={{
+                      id: book.handle,
+                      name: book.title,
+                      price: Number(book.priceRange.minVariantPrice.amount),
+                      currency: book.priceRange.minVariantPrice.currencyCode,
+                    }}
                   />
                 )}
               </div>

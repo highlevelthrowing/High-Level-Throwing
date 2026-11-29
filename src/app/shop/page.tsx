@@ -77,6 +77,12 @@ export default async function ShopPage() {
                   <QuickAddButton
                     variantId={product.variants[0].id}
                     availableForSale={product.variants[0].availableForSale}
+                    item={{
+                      id: product.handle,
+                      name: product.title,
+                      price: Number(product.priceRange.minVariantPrice.amount),
+                      currency: product.priceRange.minVariantPrice.currencyCode,
+                    }}
                   />
                 )}
               </div>

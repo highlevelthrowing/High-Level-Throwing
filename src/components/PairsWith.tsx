@@ -76,6 +76,12 @@ export default async function PairsWith({
               <QuickAddButton
                 variantId={p.variants[0].id}
                 availableForSale={p.variants[0].availableForSale}
+                item={{
+                  id: p.handle,
+                  name: p.title,
+                  price: Number(p.priceRange.minVariantPrice.amount),
+                  currency: p.priceRange.minVariantPrice.currencyCode,
+                }}
               />
             </div>
           </div>
