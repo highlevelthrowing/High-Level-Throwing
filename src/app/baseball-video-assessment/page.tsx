@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import SaleBanner from "@/components/SaleBanner";
 
 export const metadata: Metadata = {
   title: "Baseball Video Assessments",
@@ -72,6 +73,7 @@ function Baseball({ size, style }: { size: number; style?: React.CSSProperties }
 export default function BaseballVideoAssessmentPage() {
   return (
     <div className="accent-baseball">
+      <SaleBanner />
       <section className="hero">
         <div className="bb-field">
           <Baseball size={92} style={{ top: "12%", left: "6%", opacity: 0.14 }} />
@@ -89,7 +91,7 @@ export default function BaseballVideoAssessmentPage() {
         </p>
         <div className="hero-ctas">
           <Link className="btn btn-primary" href={PRODUCT_HREF}>
-            Start Assessment — $150
+            Start Assessment — $105
           </Link>
           <Link className="btn btn-outline" href="/contact">
             Ask About Team Pricing
@@ -126,7 +128,11 @@ export default function BaseballVideoAssessmentPage() {
               height={675}
             />
             <div className="big-price">
-              $150
+              <span className="price-sale">
+                <s className="price-was">$150</s>
+                <span className="price-now">$105</span>
+                <span className="price-off">30% OFF</span>
+              </span>
               <small>1 x Video Assessment · $75 for each additional</small>
             </div>
             <div className="divider" />
@@ -134,7 +140,7 @@ export default function BaseballVideoAssessmentPage() {
               Get your assessment back in 24&ndash;48 hours and work to have the strongest arm on the field.
             </p>
             <Link className="btn btn-primary" href={PRODUCT_HREF}>
-              Add to Cart — $150
+              Add to Cart — $105
             </Link>
             <p style={{ color: "var(--muted)", fontSize: "0.8rem", marginTop: 16, marginBottom: 0 }}>
               *Team pricing available — <Link href="/contact" style={{ color: "var(--lime)", fontWeight: 700 }}>email for pricing</Link>
@@ -220,7 +226,7 @@ export default function BaseballVideoAssessmentPage() {
           24&ndash;48 hours.
         </p>
         <Link className="btn btn-primary" href={PRODUCT_HREF}>
-          Start Assessment — $150
+          Start Assessment — $105
         </Link>
       </section>
     </div>
