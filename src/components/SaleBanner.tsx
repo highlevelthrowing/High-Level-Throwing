@@ -10,7 +10,7 @@ export default function SaleBanner() {
     <Link href="/shop" className="bf-banner">
       <span className="bf-banner-title">Last Chance for 30% Off!</span>
       <span className="bf-banner-sub">
-        Books &middot; Lightning Ball Plyos &middot; Lightning Bands &middot; Video Assessment
+        Sale Ends @ Midnight &middot; Books, Plyos, Bands &amp; Video Assessment
       </span>
     </Link>
   );
