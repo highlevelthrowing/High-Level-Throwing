@@ -19,7 +19,7 @@ export default function PartnerBanner() {
     <a className="partner-banner" href={ANNOUNCEMENT} target="_blank" rel="noopener">
       <span className="partner-banner-kicker">Official Partner</span>
       <span className="partner-banner-title">
-        High Level Throwing<em>&reg;</em> is now an Official Partner of USA Softball
+        USA Softball Announces Partnership with High Level Throwing to Advance Athlete Development
       </span>
       <span className="partner-banner-cta">Read the announcement &rarr;</span>
     </a>
