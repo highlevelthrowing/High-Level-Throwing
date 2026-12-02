@@ -7,6 +7,7 @@ import { SITE_URL, SITE_DESCRIPTION } from "@/lib/site";
 import { isShopifyConfigured } from "@/lib/shopify/client";
 import { getProductByHandle } from "@/lib/shopify/products";
 import SalePrice from "@/components/SalePrice";
+import PartnerBanner from "@/components/PartnerBanner";
 import type { Product } from "@/lib/shopify/types";
 import { cdnImage } from "@/lib/image";
 
@@ -205,6 +206,7 @@ export default async function Home() {
           url: SITE_URL,
         }}
       />
+      <PartnerBanner />
       <section className="hero section-photo section-photo--banner">
         <div className="eyebrow">For Baseball & Softball Athletes, Coaches, Teams, Organizations and Facilities</div>
         <h1 className="hero-title-oneline">
