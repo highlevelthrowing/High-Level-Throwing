@@ -86,6 +86,12 @@ export default async function ClinicSchedule() {
             <h3 className="clinic-card-title">{clinic.title}</h3>
             {clinic.blurb && <p className="clinic-card-blurb">{clinic.blurb}</p>}
 
+            {clinic.inviteOnly && (
+              <div className="clinic-card-action">
+                <span className="clinic-invite">Invite only</span>
+              </div>
+            )}
+
             {clinic.registerHref !== null && (
               <div className="clinic-card-action">
                 {clinic.soldOut ? (

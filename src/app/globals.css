@@ -1408,3 +1408,18 @@ html body.klaviyo-prevent-body-scrolling{
   opacity:0.75;
 }
 .bf-banner:hover .bf-banner-title{text-decoration:underline;}
+
+/* A closed invitational. Reads as a stated fact rather than a button, so the
+   card does not look like a clinic whose registration simply has not opened. */
+.clinic-invite{
+  display:inline-block;
+  font-family:"Roboto Mono",ui-monospace,monospace;
+  font-size:0.72rem;
+  letter-spacing:0.09em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:var(--sky);
+  border:1px solid var(--sky);
+  border-radius:3px;
+  padding:7px 13px;
+}

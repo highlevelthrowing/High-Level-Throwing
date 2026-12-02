@@ -28,6 +28,14 @@ export type Clinic = {
   external: boolean;
   /** Every product this clinic sells is unavailable. */
   soldOut: boolean;
+  /**
+   * A closed event -- an invitational or a partner camp -- rather than one
+   * whose registration has simply not opened yet. Both states have no
+   * registration link, so the difference cannot be inferred from the link
+   * alone: most clinics on the calendar are future dates waiting on products,
+   * and labelling those "invite only" would be wrong. Set per clinic.
+   */
+  inviteOnly?: boolean;
 };
 
 const OUR_HOSTS = new Set(["highlevelthrowing.com", "www.highlevelthrowing.com", "high-level-throwing.myshopify.com"]);
@@ -75,11 +83,20 @@ const OVERRIDES: Record<
      */
     date?: string;
     end?: string;
+    /** Marks the clinic as a closed invitational. See Clinic.inviteOnly. */
+    inviteOnly?: boolean;
   }
 > = {
   // Registration is open and the calendar now carries the button, but its
   // preview text still reads "Registration opens soon!" beside it, and its
   // artwork is the placeholder rather than the clinic's own flyer.
+  // A USA Softball High Performance Program camp at the Jackie Robinson
+  // Training Center, not a public clinic -- athletes are selected by USA
+  // Softball, so the card states that rather than leaving a bare date that
+  // reads as "registration not open yet".
+  "2026-12-03|High Level Throwing x USA Softball HPP Event": {
+    inviteOnly: true,
+  },
   "2026-12-16|Fort Lauderdale, FL": {
     blurb: "Registration is open!",
     image: "/images/clinic-fort-lauderdale-2026.jpg",
@@ -303,6 +320,7 @@ export async function getClinics(): Promise<Clinic[]> {
       blurb: override?.blurb ?? blurb,
       image: override?.image ?? image,
       soldOut: false,
+      ...(override?.inviteOnly ? { inviteOnly: true } : {}),
       ...resolveRegistration(block),
       ...(override?.registerHref
         ? { registerHref: override.registerHref, registerLabel: override.registerLabel ?? "Register", external: false }
