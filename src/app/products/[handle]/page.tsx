@@ -11,6 +11,23 @@ import TrackProductView from "@/components/TrackProductView";
 import JsonLd from "@/components/JsonLd";
 import PairsWith from "@/components/PairsWith";
 
+/**
+ * Partner guides that are UNLISTED in Shopify.
+ *
+ * UNLISTED keeps a product out of collections, search and the sitemap, but the
+ * URL still answers 200 -- which is the point, because the link is emailed to
+ * the partner's athletes. What UNLISTED does NOT do is stop a search engine
+ * indexing the page once it finds the URL, and this storefront was also
+ * emitting a self-referencing canonical for each one, which actively invites
+ * indexing. These are distributed to USA Softball and FAU athletes, not sold,
+ * so they carry noindex while the URL keeps working for the people holding it.
+ */
+const UNLISTED_PARTNER_GUIDES = new Set([
+  "high-level-throwing-x-usa-softball-hpp-athlete-throwing-guide",
+  "high-level-throwing-x-usa-softball-team-throwing-program",
+  "high-level-throwing-x-fau-digital-throwing-guide",
+]);
+
 export async function generateMetadata({
   params,
 }: {
@@ -30,10 +47,16 @@ export async function generateMetadata({
   const image = product.featuredImage?.url;
   const url = `${SITE_URL}/products/${encodeURIComponent(product.handle)}`;
 
+  const unlisted = UNLISTED_PARTNER_GUIDES.has(product.handle);
+
   return {
     title,
     description,
-    alternates: { canonical: url },
+    // A canonical on a noindex page tells Google the page is the preferred
+    // version of itself, which is the opposite of the intent here.
+    ...(unlisted
+      ? { robots: { index: false, follow: false, googleBot: { index: false, follow: false } } }
+      : { alternates: { canonical: url } }),
     openGraph: {
       type: "website",
       url,
