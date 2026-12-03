@@ -54,8 +54,14 @@ export async function generateMetadata({
     description,
     // A canonical on a noindex page tells Google the page is the preferred
     // version of itself, which is the opposite of the intent here.
+    // The root layout sets alternates.canonical for every route, so an unlisted
+    // guide has to null it explicitly -- a canonical on a noindex page tells
+    // Google the page is the preferred version of itself.
     ...(unlisted
-      ? { robots: { index: false, follow: false, googleBot: { index: false, follow: false } } }
+      ? {
+          robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+          alternates: { canonical: null },
+        }
       : { alternates: { canonical: url } }),
     openGraph: {
       type: "website",
