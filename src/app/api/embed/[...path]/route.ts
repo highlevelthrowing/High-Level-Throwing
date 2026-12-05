@@ -135,8 +135,8 @@ const PAGE_TEXT_FIXES: Record<string, [string, string][]> = {
     // Venue moved to the CO Bombers facility in Denver. The three address
     // lines are separate paragraphs in the theme, so each is replaced on its
     // own; the leading space on the city line is the theme's, not a typo.
-    ["<p>5280 Clubhouse</p>", "<p>CO Bombers Training Facility</p>"],
-    ["<p>8141 S. Grant Way</p>", "<p>1550 West Evans Suite C</p>"],
+    ["<p>5280 Clubhouse</p>", "<p>Bombers Training Facility</p>"],
+    ["<p>8141 S. Grant Way</p>", "<p>1550 W Evans Ave. Suite C</p>"],
     ["<p> Littleton, CO 80122</p>", "<p>Denver, CO 80223</p>"],
     // Session 4 moves earlier. "5PM-7PM" appears only on this session, in the
     // intro list and on its button, so one replacement covers both.
