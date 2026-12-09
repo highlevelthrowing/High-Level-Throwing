@@ -579,7 +579,10 @@ section{padding:90px 24px;border-bottom:1px solid var(--border);}
 .pillar-card--pink:hover{border-color:rgba(255,46,203,0.8);}
 .pillar-card--sky{background-color:#0f3a52;background-image:none;border-color:rgba(56,189,248,0.45);}
 .pillar-card--sky:hover{border-color:rgba(56,189,248,0.8);}
-.pillar-num.num-pink{background:var(--pink);color:#fff;}
+/* Black, like .num-green beside it. White on #ff2ecb is 3.23:1 and this
+   label is 12px, so it is normal-size text needing 4.5 -- it was the only
+   text on the page actually failing AA. Black takes it to 6.51. */
+.pillar-num.num-pink{background:var(--pink);color:var(--navy);}
 
 /* Mobile navigation — the desktop nav links are hidden below 820px, so this
    hamburger exposes them instead of leaving the header with no navigation. */
@@ -1490,3 +1493,16 @@ html body.klaviyo-prevent-body-scrolling{
 .btn-primary,
 .quick-add-btn,
 .clinic-card-action .btn{min-height:44px;}
+
+/* ---- Narrow-phone grid overflow --------------------------------------
+   Grid items default to min-width:auto, so a card's content can force its
+   track wider than the grid itself. On a 320px screen the offering cards
+   resolved to a 301px column inside a 272px grid -- 5px of sideways scroll
+   on an iPhone SE. min-width:0 lets the track shrink to the container, and
+   the 36px card padding comes down at that size so the copy still has room
+   rather than just being squeezed. */
+.grid > *{min-width:0;}
+@media (max-width:400px){
+  .pillar-card,
+  .tier-card{padding:22px 20px;}
+}
