@@ -448,7 +448,9 @@ section{padding:90px 24px;border-bottom:1px solid var(--border);}
   .product-card .body{padding:12px 12px 14px;}
   .product-card h3{font-size:0.85rem;line-height:1.25;margin-bottom:4px;}
   .product-card .price{font-size:0.95rem;}
-  .quick-add-btn{margin-top:10px;padding:9px 10px;font-size:0.78rem;}
+  /* Was padding:9px, which made the buy button 38px tall on a phone -- the
+     one place it needs to be easiest to hit. 13px keeps it past 44px. */
+  .quick-add-btn{margin-top:10px;padding:13px 10px;font-size:0.78rem;}
 }
 .product-card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:border-color .2s, transform .2s;display:block;}
 .product-card:hover{border-color:rgba(198,255,46,0.4);transform:translateY(-4px);}
@@ -458,7 +460,7 @@ section{padding:90px 24px;border-bottom:1px solid var(--border);}
 .product-card h3{font-size:1rem;font-weight:800;margin-bottom:6px;}
 .product-card .price{color:var(--lime);font-weight:900;font-size:1.05rem;}
 .quick-add-btn{
-  display:block;width:100%;margin-top:14px;padding:10px 16px;border-radius:999px;
+  display:block;width:100%;margin-top:14px;padding:13px 16px;border-radius:999px;
   background:var(--lime);color:var(--navy);border:none;font-weight:800;font-size:0.85rem;
   cursor:pointer;transition:transform .15s;
 }
@@ -1481,3 +1483,40 @@ html body.klaviyo-prevent-body-scrolling{
     padding:14px 18px;
   }
 }
+
+/* ---- Touch targets ----------------------------------------------------
+   Apple asks for 44x44, Google for 48x48. The header icons were well under:
+   the cart 22x22, the velocity link 20x20 and the menu toggle 38x32 -- the
+   cart being the worst, since it is the entry to checkout and sat at about a
+   fifth of the recommended area.
+
+   Every fix here is padding, so the hit area grows while the icon renders at
+   exactly the size it does now. Nothing moves visually except the spacing the
+   flex gap already provided. */
+.cart-link,
+.velocity-tracker-link{
+  min-width:44px;
+  min-height:44px;
+  justify-content:center;
+  /* Pull back the width the padding adds so the header row keeps its spacing
+     and cannot overflow a 360px phone. */
+  margin-inline:-5px;
+}
+/* The badge was positioned against a 22px box; with the icon now centred in a
+   44px target it has to be re-anchored to the icon's corner rather than the
+   link's, or it drifts away from the cart. */
+.cart-link .cart-count{top:3px;right:1px;}
+
+.mobile-nav-toggle{
+  min-width:44px;
+  min-height:44px;
+  padding:12px;
+  margin-inline:-6px;
+}
+
+.logo{min-height:44px;}
+
+/* Anything that takes money gets the full target, on every breakpoint. */
+.btn-primary,
+.quick-add-btn,
+.clinic-card-action .btn{min-height:44px;}
