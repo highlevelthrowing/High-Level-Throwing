@@ -1506,3 +1506,13 @@ html body.klaviyo-prevent-body-scrolling{
   .pillar-card,
   .tier-card{padding:22px 20px;}
 }
+
+/* ---- /about: hero to founder ------------------------------------------
+   The hero and the founder block read as one introduction, but each carried
+   a full section pad -- 90px below the hero plus 90px above #founder -- so
+   260px sat between the intro copy and Austin's photo on a phone. Both sides
+   are collapsed; the hero keeps a little bottom room because its background
+   wash needs somewhere to fade out. */
+.hero--tight{padding-bottom:28px;}
+.hero--tight p{margin-bottom:0;}
+#founder{padding-top:28px;}
