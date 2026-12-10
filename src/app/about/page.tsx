@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <section className="hero hero--tight">
+      <section className="hero">
         <div className="eyebrow">Who We Are</div>
         <h1>About High Level Throwing®</h1>
         <p>
