@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import VelocityBadgeOptimizer from "@/components/VelocityBadgeOptimizer";
 
 export const metadata: Metadata = {
   // Kept under ~60 characters so the full title shows in results; the sport
@@ -55,6 +56,7 @@ export default function LeaderboardPage() {
         crossOrigin="anonymous"
         strategy="afterInteractive"
       />
+      <VelocityBadgeOptimizer />
     </section>
   );
 }

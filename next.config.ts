@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "d3flpus5evl89n.cloudfront.net",
       },
+      {
+        // Velocity-leaderboard rank badges. Only the badge folder: this is here
+        // so VelocityBadgeOptimizer can route them through the image optimizer,
+        // not to make the whole leaderboard host an image source.
+        protocol: "https",
+        hostname: "highlevelthrowingleaderboard.com",
+        pathname: "/public/badges/**",
+      },
     ],
   },
   // This domain used to serve the Shopify storefront, so links out in the wild
