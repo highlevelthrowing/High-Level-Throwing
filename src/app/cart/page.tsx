@@ -37,7 +37,9 @@ export default async function CartPage() {
     return (
       <section>
         <div className="cart-empty">
-          <h2 style={{ marginBottom: 12, color: "var(--text)" }}>Your cart is empty</h2>
+          <h1 style={{ marginBottom: 12, color: "var(--text)", fontSize: "clamp(1.4rem, 3vw, 1.8rem)" }}>
+            Your cart is empty
+          </h1>
           <p style={{ marginBottom: 24 }}>Browse gear and training tools to get started.</p>
           <Link className="btn btn-primary" href="/shop">
             Go to Shop
