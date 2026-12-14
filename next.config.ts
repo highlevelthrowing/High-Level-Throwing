@@ -165,6 +165,25 @@ const nextConfig: NextConfig = {
       },
       { source: "/pages/clinics", destination: "/clinics", permanent: true },
       { source: "/pages/sample-clinics", destination: "/clinics", permanent: true },
+      /**
+       * Shopify pages whose handle this site now answers natively.
+       *
+       * Both URLs were live and both returned 200, so each of these was a
+       * duplicate of its own page -- and the /pages/ copy was the bad one. It
+       * has no <h1>, it self-canonicalises instead of pointing at the native
+       * page, so the two competed with each other in search, and it renders
+       * the real content inside a fixed-height iframe onto /api/embed/*, which
+       * is 64KB of Shopify theme and 45 scripts before anything the visitor
+       * came for. Google Ads data shows real visitors landing on
+       * /pages/leaderboard on phones, where that iframe also skips the badge
+       * optimisation that only runs on the native page.
+       *
+       * Permanent, because the native page is the one that should rank: these
+       * handles are not coming back.
+       */
+      ...["leaderboard", "velocity-tracker", "contact", "shipping", "refund-policy", "privacy-policy", "terms-of-service"].map(
+        (h) => ({ source: `/pages/${h}`, destination: `/${h}`, permanent: true }),
+      ),
       // Everything else Shopify owns that this domain used to answer for, and
       // that customer emails, marketing links and ads still point at:
       //   /orders/<token>   order status page in every confirmation email

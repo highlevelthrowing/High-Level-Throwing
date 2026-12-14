@@ -16,7 +16,10 @@ export default async function ShopifyPageContent({
     <section>
       <div className="section-head">
         <div className="section-tag">{tag}</div>
-        <h2>{heading}</h2>
+        {/* h1, not h2: this is the only heading these pages have and it is the
+            page's own title. `.section-head h1` and `.section-head h2` carry
+            identical styling, so this changes the markup and nothing else. */}
+        <h1>{heading}</h1>
       </div>
       {page?.body ? (
         <div className="policy-body" dangerouslySetInnerHTML={{ __html: page.body }} />
