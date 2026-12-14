@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Training Equipment — background options (MOCKUP, not live)</title>
+<link rel="stylesheet" href="https://www.highlevelthrowing.com/_next/static/chunks/23q8az13o3ztw.css">
+<style>
+  body{background:#000;color:#fff;margin:0;padding:0 0 80px}
+  .mk-label{max-width:1180px;margin:56px auto 0;padding:0 24px}
+  .mk-label h3{font-size:1.15rem;font-weight:900;letter-spacing:.5px;margin:0 0 4px;color:#c6ff2e}
+  .mk-label p{margin:0 0 6px;color:rgba(255,255,255,.72);font-size:.92rem;max-width:760px}
+  .mk-note{color:#ff2ecb;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .mk-banner{max-width:1180px;margin:0 auto 10px;padding:0 24px}
+  .mk-banner img{width:100%;height:230px;object-fit:cover;border-radius:16px;display:block;
+    border:1px solid rgba(255,255,255,.14)}
+  section.mk{position:relative;isolation:isolate;overflow:hidden;padding:56px 24px}
+  section.mk::after{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center}
+  .bg-plyo::after{background-image:linear-gradient(to bottom,rgba(0,0,0,.80),rgba(0,0,0,.72) 45%,rgba(0,0,0,.90)),url('https://www.highlevelthrowing.com/images/plyo-balls-closeup.jpg')}
+  .bg-bands::after{background-image:linear-gradient(to bottom,rgba(0,0,0,.78),rgba(0,0,0,.68) 45%,rgba(0,0,0,.90)),url('https://www.highlevelthrowing.com/images/ac2-bands.jpg')}
+  .bg-plyo-light::after{background-image:linear-gradient(to bottom,rgba(0,0,0,.60),rgba(0,0,0,.45) 45%,rgba(0,0,0,.78)),url('https://www.highlevelthrowing.com/images/plyo-balls-closeup.jpg')}
+  .mk-banner-note{max-width:1180px;margin:0 auto;padding:0 24px;color:rgba(255,255,255,.55);font-size:.8rem}
+</style></head><body>
+
+<div class="mk-label"><div class="mk-note">Mockup — not deployed</div>
+<h3>A · Current — flat black</h3><p>What is live today. The cards carry all the colour.</p></div>
+<section class="mk" id="A"></section>
+
+<div class="mk-label"><h3>B · Plyo balls behind the cards, heavily dimmed</h3>
+<p>Same darkening the hero already uses (80% / 72% / 90%). Texture without competing.</p></div>
+<section class="mk bg-plyo" id="B"></section>
+
+<div class="mk-label"><h3>C · Bands behind the cards, heavily dimmed</h3>
+<p>Your second photo's closest match on disk. Darker and flatter to begin with.</p></div>
+<section class="mk bg-bands" id="C"></section>
+
+<div class="mk-label"><h3>D · Plyo balls at a lighter dim (60% / 45% / 78%)</h3>
+<p>Shows what happens when the photo is allowed to read. Watch the prices.</p></div>
+<section class="mk bg-plyo-light" id="D"></section>
+
+<div class="mk-label"><h3>E · My recommendation — photo as a banner, cards on black</h3>
+<p>The image gets seen properly, the cards keep the contrast they need.</p></div>
+<div class="mk-banner"><img src="https://www.highlevelthrowing.com/images/plyo-balls-closeup.jpg" alt=""></div>
+<section class="mk" id="E"></section>
+
+<script>
+const PRODUCTS = [
+  ["Lightning Ball Plyo Set – Team Bundle (6 Sets)","399.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/ScreenShot2025-05-16at9.21.56PM_600x.png?v=1747445213"],
+  ["Lightning Ball Plyo Set – Team Bundle (12 Sets)","739.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/ScreenShot2025-05-16at9.22.55PM_600x.png?v=1747445259"],
+  ["HLT SOFTBALL Bundle - Player/Coach","252.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/ScreenShot2025-05-16at9.20.37PM_600x.png?v=1747445449"],
+  ["Throwing Bands & Balls - Team Bundle (6 sets)","599.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/BlueBestSellerLaptopInstagramPostcopy7_600x.png?v=1780586880"],
+];
+function build(){
+  return `<div class="section-head">
+      <div class="section-tag">Featured Bundles</div>
+      <h2>Shop Training Equipment</h2>
+      <p>Baseball &amp; Softball Bundles with video drills and tutorials.</p>
+    </div>
+    <div class="product-grid">` +
+    PRODUCTS.map(([t,p,img])=>`<a class="product-card" href="#">
+        <div class="product-media"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="product-info"><h3>${t}</h3><div class="price">$${p}</div></div>
+      </a>`).join("") +
+    `</div><div style="text-align:center;margin-top:28px"><a class="card-link" href="#">Visit Shop →</a></div>`;
+}
+for (const id of ["A","B","C","D","E"]) document.getElementById(id).innerHTML = build();
+</script>
+</body></html>

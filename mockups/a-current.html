@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A · Current — flat black — MOCKUP</title>
+<link rel="stylesheet" href="https://www.highlevelthrowing.com/_next/static/chunks/23q8az13o3ztw.css">
+<style>
+ body{background:#000;color:#fff;margin:0;padding:0 0 40px}
+ .mk-label{max-width:1180px;margin:18px auto 0;padding:0 24px}
+ .mk-note{color:#ff2ecb;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1.2px}
+ .mk-label h3{font-size:1.05rem;font-weight:900;margin:2px 0 2px;color:#c6ff2e}
+ .mk-label p{margin:0;color:rgba(255,255,255,.7);font-size:.84rem}
+ section.mk{position:relative;isolation:isolate;overflow:hidden;padding:34px 24px 44px}
+ section.mk::after{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;background:transparent}
+ .mk-banner{max-width:1180px;margin:10px auto 0;padding:0 24px}
+ .mk-banner img{width:100%;height:190px;object-fit:cover;border-radius:16px;display:block;border:1px solid rgba(255,255,255,.14)}
+</style></head><body>
+<div class="mk-label"><div class="mk-note">Mockup — not deployed</div><h3>A · Current — flat black</h3><p>What is live today. The cards carry all the colour.</p></div>
+
+<section class="mk" id="S"></section>
+<script>
+const P=[["Lightning Ball Plyo Set – Team Bundle (6 Sets)","399.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/ScreenShot2025-05-16at9.21.56PM_600x.png?v=1747445213"],
+["Lightning Ball Plyo Set – Team Bundle (12 Sets)","739.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/ScreenShot2025-05-16at9.22.55PM_600x.png?v=1747445259"],
+["HLT SOFTBALL Bundle - Player/Coach","252.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/ScreenShot2025-05-16at9.20.37PM_600x.png?v=1747445449"],
+["Throwing Bands & Balls - Team Bundle (6 sets)","599.00","https://cdn.shopify.com/s/files/1/0771/2948/2547/files/BlueBestSellerLaptopInstagramPostcopy7_600x.png?v=1780586880"]];
+document.getElementById("S").innerHTML =
+ '<div class="section-head"><div class="section-tag">Featured Bundles</div><h2>Shop Training Equipment</h2>'
+ +'<p>Baseball &amp; Softball Bundles with video drills and tutorials.</p></div><div class="product-grid">'
+ + P.map(([t,p,i])=>'<a class="product-card" href="#"><div class="product-media"><img src="'+i+'" alt="" style="width:100%;height:100%;object-fit:cover"></div><div class="product-info"><h3>'+t+'</h3><div class="price">$'+p+'</div></div></a>').join("")
+ + '</div>';
+</script></body></html>

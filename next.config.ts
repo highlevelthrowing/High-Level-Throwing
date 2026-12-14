@@ -211,28 +211,49 @@ const nextConfig: NextConfig = {
      * Vercel runtime logs, fold in anything legitimate, and only then rename the
      * header to Content-Security-Policy to start enforcing.
      *
+     * 2026-12-14 audit of a 6-hour window: 100 violations, every one legitimate.
+     * 91 were Google Ads conversion tracking (www.google.com, ad.doubleclick.net,
+     * googleads.g.doubleclick.net, www.googleadservices.com), the rest Meta's
+     * pixel, Adobe Typekit, and Shopify scripts from high-level-throwing.myshopify.com
+     * -- which *.shopify.com does not match. All are folded in above. Enforcing
+     * before this audit would have silently killed conversion tracking.
+     *
+     * STILL OUTSTANDING, and the one thing that blocks enforcement: the single
+     * base-uri report is OUR OWN <base href> -- the embed proxy injects it so the
+     * Shopify theme's relative asset URLs resolve back to the store, so it cannot
+     * just be stripped. base-uri is deliberately NOT widened here, because a
+     * foreign base href is exactly the injection this directive exists to stop
+     * and widening it globally would weaken every other page. Enforcing therefore
+     * needs the embed route carved out first (its own CSP, or no CSP) -- do that
+     * before renaming the header below.
+     *
      * 'unsafe-inline'/'unsafe-eval' are present because Next's hydration and
      * the tag managers require them; tightening that needs nonces and is a
      * separate piece of work.
      */
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.shopify.com https://*.klaviyo.com " +
-        "https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net " +
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.shopify.com https://*.myshopify.com " +
+        "https://*.klaviyo.com https://www.googletagmanager.com https://www.google-analytics.com " +
+        "https://connect.facebook.net https://googleads.g.doubleclick.net " +
         "https://player.vimeo.com https://highlevelthrowingleaderboard.com https://*.vercel-insights.com",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.klaviyo.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.klaviyo.com https://use.typekit.net",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data: https://fonts.gstatic.com https://*.klaviyo.com",
       "frame-src 'self' https://player.vimeo.com https://www.youtube.com https://www.youtube-nocookie.com " +
-        "https://*.klaviyo.com https://*.shopify.com https://tockify.com",
+        "https://*.klaviyo.com https://*.shopify.com https://tockify.com https://www.facebook.com " +
+        "https://ad.doubleclick.net",
       "connect-src 'self' https://*.shopify.com https://*.myshopify.com https://*.klaviyo.com " +
         "https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net " +
+        "https://www.google.com https://www.googleadservices.com https://ad.doubleclick.net " +
+        "https://googleads.g.doubleclick.net " +
         "https://*.facebook.com https://highlevelthrowingleaderboard.com https://tockify.com " +
         "https://*.vercel-insights.com https://vitals.vercel-insights.com",
       "media-src 'self' https:",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://*.myshopify.com https://*.shopify.com https://formsubmit.co",
+      "form-action 'self' https://*.myshopify.com https://*.shopify.com https://formsubmit.co " +
+        "https://www.facebook.com",
       "frame-ancestors 'self'",
       "report-uri /api/csp-report",
     ].join("; ");
