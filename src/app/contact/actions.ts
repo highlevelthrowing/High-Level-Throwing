@@ -59,7 +59,7 @@ async function recordInKlaviyo(fields: {
   phone: string;
   comment: string;
   optIn: boolean;
-}) {
+}): Promise<boolean> {
   const profile = {
     data: {
       type: "profile",
@@ -72,7 +72,7 @@ async function recordInKlaviyo(fields: {
     },
   };
 
-  await postToKlaviyo(
+  const recorded = await postToKlaviyo(
     "events",
     {
       data: {
@@ -93,7 +93,7 @@ async function recordInKlaviyo(fields: {
     fields.email
   );
 
-  if (!fields.optIn) return;
+  if (!fields.optIn) return recorded;
 
   const subscribed = await postToKlaviyo(
     "subscriptions",
@@ -112,6 +112,57 @@ async function recordInKlaviyo(fields: {
       `klaviyo-contact: OPT-IN NOT SUBSCRIBED email=${fields.email} list=${KLAVIYO_LIST}`
     );
   }
+
+  return recorded;
+}
+
+/**
+ * Raises the enquiry as an event on Austin's OWN profile, so a Klaviyo flow can
+ * email it to him.
+ *
+ * This exists because the browser's FormSubmit hop cannot be trusted: it
+ * answers `success: "true"` and delivers nothing, which is exactly how 51
+ * enquiries between 2 and 20 December were recorded in Klaviyo and never
+ * reached anybody. A channel that reports success it has not achieved is worse
+ * than no channel, because nobody goes looking.
+ *
+ * Klaviyo flows send to the profile they are triggered on, so the enquirer's
+ * details ride along as event properties rather than as the profile itself.
+ * Deliverability here is already proven -- this domain's DKIM is set up and
+ * Klaviyo mail from it arrives.
+ */
+const ALERT_TO = "austin@highlevelthrowing.com";
+
+async function alertAustin(fields: {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  comment: string;
+}): Promise<boolean> {
+  const name = [fields.firstName, fields.lastName].filter(Boolean).join(" ") || "Website visitor";
+  return postToKlaviyo(
+    "events",
+    {
+      data: {
+        type: "event",
+        attributes: {
+          metric: {
+            data: { type: "metric", attributes: { name: "Contact Enquiry - Internal Alert" } },
+          },
+          properties: {
+            enquirer_name: name,
+            enquirer_email: fields.email,
+            enquirer_phone: fields.phone || "(not given)",
+            enquiry_message: fields.comment || "(no message)",
+            received_at: new Date().toISOString(),
+          },
+          profile: { data: { type: "profile", attributes: { email: ALERT_TO } } },
+        },
+      },
+    },
+    ALERT_TO
+  );
 }
 
 export async function submitContact(
@@ -135,9 +186,29 @@ export async function submitContact(
     return { status: "error", message: "Please enter a valid email address so we can reply." };
   }
 
-  await recordInKlaviyo(fields);
+  // Both are attempted; either one landing means the enquiry is retrievable.
+  const [recorded, alerted] = await Promise.all([recordInKlaviyo(fields), alertAustin(fields)]);
 
-  // The email itself is sent from the browser — FormSubmit rejects calls that
-  // do not carry a real Origin.
+  if (!recorded && !alerted) {
+    // Nothing captured it. Saying "sent" here is how an enquiry disappears, so
+    // say so instead and give them an address that does not depend on us.
+    console.error(
+      `contact: ENQUIRY NOT CAPTURED email=${fields.email} name=${fields.firstName} ${fields.lastName} ` +
+        `phone=${fields.phone} comment=${fields.comment.slice(0, 500)}`
+    );
+    return {
+      status: "error",
+      message:
+        "Something went wrong sending that. Please email austin@highlevelthrowing.com directly — " +
+        "we don't want to lose your message.",
+    };
+  }
+
+  if (!alerted) {
+    console.error(`contact: internal alert failed, enquiry only in Klaviyo events — ${fields.email}`);
+  }
+
+  // The notification email is sent from the browser too — FormSubmit rejects
+  // calls without a real Origin — but it is no longer the only path.
   return { status: "sent" };
 }

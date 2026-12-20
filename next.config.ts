@@ -275,6 +275,13 @@ const nextConfig: NextConfig = {
         "https://www.google.com https://www.googleadservices.com https://ad.doubleclick.net " +
         "https://googleads.g.doubleclick.net " +
         "https://*.facebook.com https://highlevelthrowingleaderboard.com https://tockify.com " +
+        // The contact form posts the enquiry email from the browser. form-action
+        // already allowed formsubmit.co, but that directive governs <form action>,
+        // not fetch() -- connect-src is what a fetch is checked against, and its
+        // absence here was being reported on every single enquiry. Report-only
+        // meant it still went through; enforcing without this would have taken
+        // the contact form down silently.
+        "https://formsubmit.co " +
         "https://*.vercel-insights.com https://vitals.vercel-insights.com",
       "media-src 'self' https:",
       "object-src 'none'",
