@@ -248,13 +248,18 @@ section{padding:90px 24px;border-bottom:1px solid var(--border);}
 .testimonial-slider{position:relative;overflow:hidden;border-radius:16px;margin-bottom:24px;background:#000;aspect-ratio:4/3;}
 .testimonial-slider-track{display:flex;height:100%;transition:transform 0.5s ease;}
 .testimonial-slide{position:relative;flex:0 0 100%;height:100%;}
-.testimonial-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.55);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:1.4rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.testimonial-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.55);color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:1.4rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .testimonial-nav:hover{background:rgba(0,0,0,0.8);}
 .testimonial-nav-prev{left:10px;}
 .testimonial-nav-next{right:10px;}
 .testimonial-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;}
-.testimonial-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.4);border:none;cursor:pointer;padding:0;}
-.testimonial-dot.active{background:var(--lime);}
+.testimonial-dot{/* The visible dot stays 8px. content-box plus transparent padding grows the
+   tappable box to 24x44 -- WCAG 2.5.8 wants 24px minimum, and 8px was a
+   third of that on the busiest page on the site. The negative margin is
+   vertical ONLY: taking it horizontally too would overlap neighbouring hit
+   areas and send a tap between two dots to the wrong one. */
+width:8px;height:8px;box-sizing:content-box;padding:18px 8px;margin:-18px 0;border-radius:50%;background:rgba(255,255,255,0.4);background-clip:content-box;border:none;cursor:pointer;}
+.testimonial-dot.active{background:var(--lime);background-clip:content-box;}
 .col-media .big-price{font-size:2.2rem;font-weight:900;color:var(--lime);}
 .col-media .big-price.blue{color:var(--sky);}
 .col-media .big-price small{display:block;font-size:0.9rem;color:var(--muted);font-weight:600;margin-top:6px;}
@@ -298,7 +303,7 @@ section{padding:90px 24px;border-bottom:1px solid var(--border);}
 
 /* REVENUE CALCULATOR */
 .calc-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px;max-width:640px;margin:0 auto;}
-.calc-toggle{display:flex;gap:10px;margin-bottom:36px;background:var(--navy-3);padding:6px;border-radius:999px;}
+.calc-toggle{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:36px;background:var(--navy-3);padding:6px;border-radius:999px;max-width:100%;}
 .calc-toggle-btn{
   flex:1;padding:12px 16px;border-radius:999px;background:transparent;color:var(--muted);
   font-weight:800;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.5px;border:none;cursor:pointer;
