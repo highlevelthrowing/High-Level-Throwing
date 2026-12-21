@@ -80,6 +80,11 @@ async function recordInKlaviyo(fields: {
         attributes: {
           metric: { data: { type: "metric", attributes: { name: "Contact Form Submitted" } } },
           properties: {
+            // email is duplicated here deliberately. Klaviyo keeps it on the
+            // related profile, not on the event, so anything reading the event
+            // alone -- the enquiry watchdog, an export -- cannot tell who wrote
+            // in without a second lookup it may silently skip.
+            email: fields.email,
             first_name: fields.firstName,
             last_name: fields.lastName,
             phone: fields.phone,

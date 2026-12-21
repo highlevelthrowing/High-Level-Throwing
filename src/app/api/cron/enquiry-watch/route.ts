@@ -36,10 +36,16 @@ const GRACE_MINUTES = 15;
 type KEvent = {
   id: string;
   attributes: { datetime: string; event_properties?: Record<string, unknown> };
+  relationships?: { profile?: { data?: { id?: string } | null } };
 };
+type KProfile = { id: string; attributes: { email?: string | null } };
 
-async function klaviyoGet(path: string, key: string): Promise<KEvent[]> {
-  const out: KEvent[] = [];
+async function klaviyoGet(
+  path: string,
+  key: string
+): Promise<{ events: KEvent[]; emailById: Map<string, string> }> {
+  const events: KEvent[] = [];
+  const emailById = new Map<string, string>();
   let url: string | null = `${KLAVIYO}${path}`;
   // Three pages is far more than an hour of enquiries ever produces; the cap is
   // here so a malformed cursor cannot spin this route forever.
@@ -49,11 +55,43 @@ async function klaviyoGet(path: string, key: string): Promise<KEvent[]> {
       cache: "no-store",
     });
     if (!res.ok) throw new Error(`klaviyo ${res.status} on ${path}`);
-    const body = (await res.json()) as { data?: KEvent[]; links?: { next?: string | null } };
-    out.push(...(body.data ?? []));
+    const body = (await res.json()) as {
+      data?: KEvent[];
+      included?: KProfile[];
+      links?: { next?: string | null };
+    };
+    events.push(...(body.data ?? []));
+    for (const pr of body.included ?? []) {
+      if (pr.attributes?.email) emailById.set(pr.id, pr.attributes.email);
+    }
     url = body.links?.next ?? null;
   }
-  return out;
+  return { events, emailById };
+}
+
+/**
+ * The enquirer's address.
+ *
+ * Klaviyo stores it on the RELATED PROFILE, not in the event's properties, so
+ * reading properties alone returns nothing for every genuine enquiry -- the
+ * first version of this watchdog did exactly that and silently skipped all of
+ * them, while passing a self-test whose fixture carried an email property real
+ * enquiries do not have. The form now writes the address into properties too;
+ * the profile remains the fallback for everything submitted before that.
+ *
+ * "redacted" is what Klaviyo leaves behind after a data-privacy deletion. It is
+ * not an address, and treating it as one would re-heal the same ghost enquiry
+ * every hour.
+ */
+function enquirerEmail(e: KEvent, emailById: Map<string, string>): string {
+  const fromProps = e.attributes.event_properties?.email;
+  const raw =
+    (typeof fromProps === "string" && fromProps) ||
+    emailById.get(e.relationships?.profile?.data?.id ?? "") ||
+    "";
+  const email = raw.trim().toLowerCase();
+  if (!email || email === "redacted" || !email.includes("@")) return "";
+  return email;
 }
 
 function prop(e: KEvent, name: string): string {
@@ -62,7 +100,7 @@ function prop(e: KEvent, name: string): string {
 }
 
 /** Re-raises the alert. unique_id is derived from the enquiry, so a repeat run is a no-op. */
-async function refireAlert(e: KEvent): Promise<boolean> {
+async function refireAlert(e: KEvent, email: string): Promise<boolean> {
   const first = prop(e, "first_name");
   const last = prop(e, "last_name");
   const res = await fetch(`${KLAVIYO}/client/events/?company_id=${COMPANY_ID}`, {
@@ -79,7 +117,7 @@ async function refireAlert(e: KEvent): Promise<boolean> {
           unique_id: `heal-${e.id}`,
           properties: {
             enquirer_name: [first, last].filter(Boolean).join(" ") || "Website visitor",
-            enquirer_email: prop(e, "email") || "(not given)",
+            enquirer_email: email || "(not given)",
             enquirer_phone: prop(e, "phone") || "(not given)",
             enquiry_message:
               `(Recovered by the enquiry watchdog — the first alert did not go out.)\n\n` +
@@ -107,13 +145,15 @@ export async function GET(req: Request) {
   const since = new Date(Date.now() - WINDOW_HOURS * 3600_000).toISOString();
   const q = (metric: string) =>
     `/api/events/?filter=and(equals(metric_id,"${metric}"),greater-than(datetime,${since}))` +
-    `&sort=-datetime&page[size]=100`;
+    `&sort=-datetime&page[size]=100&include=profile`;
 
   try {
-    const [enquiries, alerts] = await Promise.all([
+    const [enquiryPage, alertPage] = await Promise.all([
       klaviyoGet(encodeURI(q(METRIC_ENQUIRY)), key),
       klaviyoGet(encodeURI(q(METRIC_ALERT)), key),
     ]);
+    const enquiries = enquiryPage.events;
+    const alerts = alertPage.events;
 
     // An enquiry is covered when an alert carrying the same address exists. Email
     // rather than timestamp: the alert is raised alongside the enquiry, but the
@@ -121,18 +161,23 @@ export async function GET(req: Request) {
     const alerted = new Set(alerts.map((a) => prop(a, "enquirer_email").toLowerCase()).filter(Boolean));
     const cutoff = Date.now() - GRACE_MINUTES * 60_000;
 
+    let unreadable = 0;
     const missing = enquiries.filter((e) => {
-      const email = prop(e, "email").toLowerCase();
-      if (!email) return false;
+      const email = enquirerEmail(e, enquiryPage.emailById);
+      if (!email) {
+        unreadable++;
+        return false;
+      }
       if (alerted.has(email)) return false;
       return new Date(e.attributes.datetime).getTime() < cutoff;
     });
 
     let healed = 0;
     for (const e of missing) {
-      if (await refireAlert(e)) healed++;
+      const email = enquirerEmail(e, enquiryPage.emailById);
+      if (await refireAlert(e, email)) healed++;
       console.error(
-        `enquiry-watch: NO ALERT RAISED for ${prop(e, "email")} at ${e.attributes.datetime} — re-fired`
+        `enquiry-watch: NO ALERT RAISED for ${email} at ${e.attributes.datetime} — re-fired`
       );
     }
 
@@ -142,25 +187,38 @@ export async function GET(req: Request) {
     const delivered = await klaviyoGet(
       encodeURI(
         `/api/events/?filter=and(equals(profile_id,"${OWNER_PROFILE}"),greater-than(datetime,${since}))` +
-          `&sort=-datetime&page[size]=100&include=metric`
+          `&sort=-datetime&page[size]=100`
       ),
       key
     );
-    const receivedCount = delivered.length;
+    const receivedCount = delivered.events.length;
     const alertsDue = alerts.filter(
       (a) => new Date(a.attributes.datetime).getTime() < cutoff
     ).length;
     const deliveryBroken = alertsDue > 0 && receivedCount === 0;
 
+    // If enquiries exist but not one address could be read, the watchdog is
+    // blind rather than satisfied -- the exact way its first version failed.
+    const blind = enquiries.length > 0 && unreadable === enquiries.length;
+
     const summary = {
-      ok: !deliveryBroken,
+      ok: !deliveryBroken && !blind,
       windowHours: WINDOW_HOURS,
       enquiries: enquiries.length,
+      unreadableEnquirers: unreadable,
       alertsRaised: alerts.length,
       missingAlerts: missing.length,
       healed,
       ownerEventsInWindow: receivedCount,
     };
+
+    if (blind) {
+      console.error(
+        `enquiry-watch: BLIND — ${enquiries.length} enquiries and no readable address on any of them. ` +
+          `Cannot tell whether alerts went out.`
+      );
+      return NextResponse.json(summary, { status: 500 });
+    }
 
     if (deliveryBroken) {
       console.error(
