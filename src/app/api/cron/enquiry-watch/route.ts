@@ -83,15 +83,22 @@ async function klaviyoGet(
  * not an address, and treating it as one would re-heal the same ghost enquiry
  * every hour.
  */
-function enquirerEmail(e: KEvent, emailById: Map<string, string>): string {
+type Resolved = { email: string; reason: "ok" | "deleted" | "unknown" };
+
+function enquirerEmail(e: KEvent, emailById: Map<string, string>): Resolved {
   const fromProps = e.attributes.event_properties?.email;
   const raw =
     (typeof fromProps === "string" && fromProps) ||
     emailById.get(e.relationships?.profile?.data?.id ?? "") ||
     "";
   const email = raw.trim().toLowerCase();
-  if (!email || email === "redacted" || !email.includes("@")) return "";
-  return email;
+  // A profile erased by a data-privacy deletion is *expected* to be unreadable.
+  // Counting it as a fault made the watchdog return 500 every hour on a quiet
+  // day where the only enquiry in the window happened to be a deleted one --
+  // a false alarm, and a watchdog nobody believes is worse than none.
+  if (email === "redacted") return { email: "", reason: "deleted" };
+  if (!email || !email.includes("@")) return { email: "", reason: "unknown" };
+  return { email, reason: "ok" };
 }
 
 function prop(e: KEvent, name: string): string {
@@ -161,11 +168,16 @@ export async function GET(req: Request) {
     const alerted = new Set(alerts.map((a) => prop(a, "enquirer_email").toLowerCase()).filter(Boolean));
     const cutoff = Date.now() - GRACE_MINUTES * 60_000;
 
-    let unreadable = 0;
+    let unknownAddress = 0;
+    let deletedProfiles = 0;
     const missing = enquiries.filter((e) => {
-      const email = enquirerEmail(e, enquiryPage.emailById);
-      if (!email) {
-        unreadable++;
+      const { email, reason } = enquirerEmail(e, enquiryPage.emailById);
+      if (reason === "deleted") {
+        deletedProfiles++;
+        return false;
+      }
+      if (reason === "unknown") {
+        unknownAddress++;
         return false;
       }
       if (alerted.has(email)) return false;
@@ -174,7 +186,7 @@ export async function GET(req: Request) {
 
     let healed = 0;
     for (const e of missing) {
-      const email = enquirerEmail(e, enquiryPage.emailById);
+      const { email } = enquirerEmail(e, enquiryPage.emailById);
       if (await refireAlert(e, email)) healed++;
       console.error(
         `enquiry-watch: NO ALERT RAISED for ${email} at ${e.attributes.datetime} — re-fired`
@@ -197,15 +209,18 @@ export async function GET(req: Request) {
     ).length;
     const deliveryBroken = alertsDue > 0 && receivedCount === 0;
 
-    // If enquiries exist but not one address could be read, the watchdog is
-    // blind rather than satisfied -- the exact way its first version failed.
-    const blind = enquiries.length > 0 && unreadable === enquiries.length;
+    // Blind means enquiries arrived that this route cannot read -- the exact way
+    // its first version failed. Deliberately deleted profiles are excluded: they
+    // are known-unreadable, not evidence the reader is broken.
+    const readable = enquiries.length - unknownAddress - deletedProfiles;
+    const blind = unknownAddress > 0 && readable === 0;
 
     const summary = {
       ok: !deliveryBroken && !blind,
       windowHours: WINDOW_HOURS,
       enquiries: enquiries.length,
-      unreadableEnquirers: unreadable,
+      unknownAddress,
+      deletedProfiles,
       alertsRaised: alerts.length,
       missingAlerts: missing.length,
       healed,
@@ -214,7 +229,7 @@ export async function GET(req: Request) {
 
     if (blind) {
       console.error(
-        `enquiry-watch: BLIND — ${enquiries.length} enquiries and no readable address on any of them. ` +
+        `enquiry-watch: BLIND — ${unknownAddress} enquiries with an unreadable address and none readable. ` +
           `Cannot tell whether alerts went out.`
       );
       return NextResponse.json(summary, { status: 500 });
