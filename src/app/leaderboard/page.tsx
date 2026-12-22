@@ -36,9 +36,11 @@ export default function LeaderboardPage() {
           nothing — the embed markup contains no table at all. Loading the
           widget here removes two of those trips and the whole theme.
 
-          The two assets are served from /vt so they ride this page's own
-          connection instead of opening a second one; see app/vt/[file]. The
-          integrity hashes are unchanged because the bytes are passed through.
+          The two assets are committed under public/vt as byte-for-byte copies
+          of the upstream files, so they are plain static assets on this origin
+          -- no second connection, and no upstream fetch on a cold cache, which
+          measured 4.4s and blocked everything on this page. See public/vt for
+          how to update them; the integrity hashes below must change with them.
           The API calls still cross to the widget host, so the preconnect for
           it lives in the root layout, ahead of everything that uses it. */}
       <link

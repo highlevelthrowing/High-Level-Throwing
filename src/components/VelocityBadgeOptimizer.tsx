@@ -11,7 +11,7 @@ import { useEffect } from "react";
  * 72px wide (48px on phones). A leaderboard with a spread of velocities pulls
  * several of them, on a second origin, while the page is still settling.
  *
- * The widget's own file is served byte-for-byte through /vt/[file] so its SRI
+ * The widget's own file is a byte-for-byte copy under public/vt so its SRI
  * hashes still validate, which rules out patching the URLs inside it. So the
  * swap happens here, after it renders: same image, routed through Next's image
  * optimizer at the size it is actually displayed, served same-origin from the
