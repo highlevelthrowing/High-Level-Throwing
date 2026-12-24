@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import VelocityBadgeOptimizer from "@/components/VelocityBadgeOptimizer";
+import LeaderboardRows from "@/components/LeaderboardRows";
+import LeaderboardHandoff from "@/components/LeaderboardHandoff";
+import { getLeaderboard, LEADERBOARD_LIMIT } from "@/lib/leaderboard";
 
 export const metadata: Metadata = {
   // Kept under ~60 characters so the full title shows in results; the sport
@@ -11,7 +14,11 @@ export const metadata: Metadata = {
     "velocity badge and track softball development and arm strength by grad year.",
 };
 
-export default function LeaderboardPage() {
+export default async function LeaderboardPage() {
+  // Fetched here so rows are in the HTML. A null result just means the
+  // widget renders it the old way -- slower, never broken.
+  const seed = await getLeaderboard();
+
   return (
     <section>
       <div className="section-head">
@@ -50,7 +57,26 @@ export default function LeaderboardPage() {
         crossOrigin="anonymous"
       />
       <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-        <div id="vt-leaderboard-block" data-api-url="https://highlevelthrowingleaderboard.com" data-limit="25" />
+        {/* Two renders, swapped once. The server rows paint immediately; the
+            widget's own container starts hidden because on init it blanks
+            itself to "Loading..." until three API calls return, and a flash of
+            vanishing rows is worse than a single wait. LeaderboardHandoff
+            reveals the widget and removes these rows the moment it has painted
+            real ones -- identical markup, so nothing shifts. */}
+        {seed ? (
+          <div id="vt-ssr-leaderboard">
+            <div className="vtw-lb-wrap">
+              <h2 className="vtw-lb-title">Leaderboard</h2>
+              <LeaderboardRows athletes={seed.athletes} pillColors={seed.pillColors} />
+            </div>
+          </div>
+        ) : null}
+        <div
+          id="vt-leaderboard-block"
+          data-api-url="https://highlevelthrowingleaderboard.com"
+          data-limit={LEADERBOARD_LIMIT}
+          style={seed ? { display: "none" } : undefined}
+        />
       </div>
       <Script
         src="/vt/velocity-widget.js"
@@ -59,6 +85,7 @@ export default function LeaderboardPage() {
         strategy="afterInteractive"
       />
       <VelocityBadgeOptimizer />
+      {seed ? <LeaderboardHandoff /> : null}
     </section>
   );
 }
