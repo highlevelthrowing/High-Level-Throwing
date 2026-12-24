@@ -37,31 +37,48 @@ export default function LeaderboardHandoff() {
 
     let done = false;
     const swap = () => {
-      if (done || !widgetHasRows()) return;
+      if (done || !widgetHasRows()) return false;
       done = true;
       widget.style.removeProperty("display");
       ssr.remove();
-      observer.disconnect();
-      clearTimeout(failsafe);
+      stop();
+      return true;
     };
 
-    const observer = new MutationObserver(swap);
-    observer.observe(widget, { childList: true, subtree: true });
-    swap(); // in case the widget finished before this effect ran
+    const observer = new MutationObserver(() => void swap());
 
-    // If the widget never produces rows -- script blocked, API down -- show it
-    // anyway so its filters and any error message are reachable, and keep the
-    // server rows rather than leaving the visitor with nothing.
+    /**
+     * The observer alone is not enough. A load where it missed the mutation
+     * left the widget revealed and the server copy still in place -- two
+     * leaderboards, 200 rows. Polling costs nothing and removes that failure
+     * mode entirely; the observer just makes the usual case instant.
+     */
+    const poll = setInterval(() => void swap(), 200);
+
+    /**
+     * Last resort. Reveal the widget so its filters and any error are
+     * reachable -- but only drop the server rows if the widget actually has
+     * rows to replace them with. Revealing without removing is what produced
+     * the duplicate, so the two are never separated when real rows exist.
+     */
     const failsafe = setTimeout(() => {
       if (done) return;
-      widget.style.removeProperty("display");
-      observer.disconnect();
+      if (!swap()) {
+        widget.style.removeProperty("display");
+        stop();
+      }
     }, 12000);
 
-    return () => {
+    function stop() {
       observer.disconnect();
+      clearInterval(poll);
       clearTimeout(failsafe);
-    };
+    }
+
+    observer.observe(widget, { childList: true, subtree: true });
+    swap(); // the widget may have finished before this effect ran
+
+    return stop;
   }, []);
 
   return null;
