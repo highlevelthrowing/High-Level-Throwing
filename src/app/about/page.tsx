@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { AUSTIN, ORGANIZATION, breadcrumbs } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 import TrustedByLogos from "@/components/TrustedByLogos";
@@ -15,6 +17,20 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
+      {/* AboutPage + Person. Search engines weigh a named, described author
+          for coaching advice, and the articles already cite a Person -- this
+          gives that reference a page to resolve to. */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          name: "About High Level Throwing\u00ae",
+          url: "https://www.highlevelthrowing.com/about",
+          mainEntity: AUSTIN,
+          publisher: ORGANIZATION,
+        }}
+      />
+      <JsonLd data={breadcrumbs([{ name: "About", path: "/about" }])} />
       <section className="hero">
         <div className="eyebrow">Who We Are</div>
         <h1>About High Level Throwing®</h1>

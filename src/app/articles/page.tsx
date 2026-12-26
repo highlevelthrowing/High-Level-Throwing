@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { ORGANIZATION, AUSTIN, breadcrumbs } from "@/lib/schema";
 import Link from "next/link";
 import { getArticles } from "@/lib/shopify/articles";
 import Image from "next/image";
@@ -255,6 +257,22 @@ export default async function ArticlesPage() {
 
   return (
     <section>
+      {/* Blog schema for the index. The individual posts already emit
+          Article; this tells search engines the collection they belong to. */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          name: "Softball & Baseball Throwing Articles",
+          url: "https://www.highlevelthrowing.com/articles",
+          description:
+            "Softball and baseball throwing articles on throwing mechanics, arm care, arm path, " +
+            "velocity development, drills and recruiting.",
+          publisher: ORGANIZATION,
+          author: AUSTIN,
+        }}
+      />
+      <JsonLd data={breadcrumbs([{ name: "Articles", path: "/articles" }])} />
       <div className="section-head">
         <div className="section-tag">Articles</div>
         <h1>Softball &amp; Baseball Throwing Articles</h1>

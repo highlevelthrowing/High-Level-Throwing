@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs, service } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -45,6 +47,19 @@ const SPOTLIGHTS = [
 export default function VideoAssessmentPage() {
   return (
     <>
+        {/* Service + breadcrumb schema: this page had none, so search engines
+            had only the copy to infer what is sold here. */}
+        <JsonLd data={service({
+            name: "Softball Throwing Video Assessment",
+            description:
+              "Send a throwing video and receive a High Level Throwing\u00ae Score, a frame-by-frame " +
+              "softball throwing mechanics breakdown, arm path and arm care notes, and a 12-week " +
+              "throwing velocity development plan.",
+            serviceType: "Softball throwing video assessment and throwing program",
+            path: "/video-assessment",
+            price: "150.00",
+          })} />
+        <JsonLd data={breadcrumbs([{ name: "Video Assessment", path: "/video-assessment" }])} />
       <section className="hero">
         <div className="eyebrow">For Baseball &amp; Softball Athletes Ages 9+</div>
         <h1>

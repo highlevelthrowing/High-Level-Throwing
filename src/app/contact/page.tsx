@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { ORGANIZATION, breadcrumbs } from "@/lib/schema";
 import ContactForm from "@/components/ContactForm";
 
 export const metadata: Metadata = {
@@ -11,6 +13,36 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <section>
+      {/* ContactPage so the enquiry route is machine-readable, with the
+          address Google uses for local results. */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact High Level Throwing\u00ae",
+          url: "https://www.highlevelthrowing.com/contact",
+          mainEntity: {
+            ...ORGANIZATION,
+            email: "austin@highlevelthrowing.com",
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "7000 W Palmetto Park Rd.",
+              addressLocality: "Boca Raton",
+              addressRegion: "FL",
+              postalCode: "33433",
+              addressCountry: "US",
+            },
+            contactPoint: {
+              "@type": "ContactPoint",
+              contactType: "customer service",
+              email: "austin@highlevelthrowing.com",
+              areaServed: "US",
+              availableLanguage: "English",
+            },
+          },
+        }}
+      />
+      <JsonLd data={breadcrumbs([{ name: "Contact", path: "/contact" }])} />
       <div className="section-head">
         <div className="section-tag">Contact</div>
         <h1>Get In Touch</h1>

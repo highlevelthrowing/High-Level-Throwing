@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs, service } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -72,6 +74,19 @@ function Baseball({ size, style }: { size: number; style?: React.CSSProperties }
 export default function BaseballVideoAssessmentPage() {
   return (
     <div className="accent-baseball">
+        {/* Service + breadcrumb schema: this page had none, so search engines
+            had only the copy to infer what is sold here. */}
+        <JsonLd data={service({
+            name: "Baseball Throwing Video Assessment",
+            description:
+              "Send a throwing video and receive a High Level Throwing\u00ae Score, a frame-by-frame " +
+              "baseball throwing mechanics breakdown, arm path and arm care notes, and a 12-week " +
+              "throwing velocity development plan.",
+            serviceType: "Baseball throwing video assessment and throwing program",
+            path: "/baseball-video-assessment",
+            price: "150.00",
+          })} />
+        <JsonLd data={breadcrumbs([{ name: "Baseball Video Assessment", path: "/baseball-video-assessment" }])} />
       <section className="hero">
         <div className="bb-field">
           <Baseball size={92} style={{ top: "12%", left: "6%", opacity: 0.14 }} />

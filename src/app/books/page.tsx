@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 import { isShopifyConfigured } from "@/lib/shopify/client";
@@ -30,6 +32,7 @@ export default async function BooksPage() {
 
   return (
     <section>
+      <JsonLd data={breadcrumbs([{ name: "Books", path: "/books" }])} />
       <ProductListJsonLd products={books} name="High Level Throwing® Training Books" path="/books" />
       <div className="section-head">
         <div className="section-tag">Training Books</div>

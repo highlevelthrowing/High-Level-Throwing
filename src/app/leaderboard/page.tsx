@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { ORGANIZATION, breadcrumbs } from "@/lib/schema";
 import Script from "next/script";
 import VelocityBadgeOptimizer from "@/components/VelocityBadgeOptimizer";
 import LeaderboardRows from "@/components/LeaderboardRows";
@@ -21,6 +23,28 @@ export default async function LeaderboardPage() {
 
   return (
     <section>
+      {/* The leaderboard is a published dataset of verified velocities, which
+          is what it should be described as -- not a generic web page. */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Dataset",
+          name: "High Level Throwing\u00ae Velocity Leaderboard",
+          description:
+            "Verified softball and baseball throwing velocity rankings by athlete, grad year and state.",
+          url: "https://www.highlevelthrowing.com/leaderboard",
+          creator: ORGANIZATION,
+          isAccessibleForFree: true,
+          keywords: [
+            "softball throwing velocity",
+            "baseball throwing velocity",
+            "velocity leaderboard",
+            "softball recruiting",
+            "arm strength rankings",
+          ],
+        }}
+      />
+      <JsonLd data={breadcrumbs([{ name: "Velocity Leaderboard", path: "/leaderboard" }])} />
       <div className="section-head">
         <div className="section-tag">Velocity Leaderboard</div>
         <h1>Join the Softball &amp; Baseball Velocity Leaderboard</h1>

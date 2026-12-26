@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs } from "@/lib/schema";
 import Link from "next/link";
 import TrustedByLogos from "@/components/TrustedByLogos";
 import ClinicSchedule from "@/components/ClinicSchedule";
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 export default function Clinics() {
   return (
     <>
+      <JsonLd data={breadcrumbs([{ name: "Clinics", path: "/clinics" }])} />
       <section className="hero">
         <div className="eyebrow">For Baseball & Softball Teams, Organizations and Training Facilities</div>
         <h1>

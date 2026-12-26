@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbs, service } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 import TrustedByLogos from "@/components/TrustedByLogos";
@@ -15,6 +17,18 @@ export const metadata: Metadata = {
 export default function Showcase() {
   return (
     <>
+        {/* Service + breadcrumb schema: this page had none, so search engines
+            had only the copy to infer what is sold here. */}
+        <JsonLd data={service({
+            name: "Team & Organization Throwing Programs",
+            description:
+              "Bring High Level Throwing\u00ae to a travel organization or high school program \u2014 " +
+              "on-site throwing clinics, arm care education for coaches, and a season-long " +
+              "throwing velocity development plan.",
+            serviceType: "Team and organization throwing program",
+            path: "/showcase",
+          })} />
+        <JsonLd data={breadcrumbs([{ name: "Teams & Organizations", path: "/showcase" }])} />
       <section className="hero">
         <div className="eyebrow">For Baseball & Softball Teams, Organizations and Training Facilities</div>
         <h1>
