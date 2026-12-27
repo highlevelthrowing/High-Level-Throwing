@@ -442,10 +442,13 @@ export default async function Home() {
           integration tiers, so the coaches vouching for it close the case
           rather than interrupting it. Same component /clinics uses, so the
           testimonials cannot drift between the two pages. */}
-      <section id="testimonials" aria-labelledby="testimonials-title">
+      {/* No heading: the slides carry their own attribution, so a title over
+          them just repeated what the reader could already see. aria-label
+          replaces the removed h2 so the section is still named for a screen
+          reader. */}
+      <section id="testimonials" aria-label="What coaches say about High Level Throwing">
         <div className="section-head">
           <div className="section-tag">What Coaches Say</div>
-          <h2 id="testimonials-title">Trusted by Coaches and Programs</h2>
         </div>
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
           <TestimonialSlider />
