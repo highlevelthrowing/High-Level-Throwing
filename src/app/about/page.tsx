@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import TrustedByLogos from "@/components/TrustedByLogos";
 import TeamGrid from "@/components/TeamGrid";
+import TestimonialSlider from "@/components/TestimonialSlider";
 import VideoEmbed from "@/components/VideoEmbed";
 
 export const metadata: Metadata = {
@@ -117,6 +118,20 @@ export default function AboutPage() {
       </section>
 
       <TrustedByLogos />
+
+      {/* Closes the page the same way the home page does: after the founder
+          story and the staff, the coaches vouching for the work. No heading --
+          each slide names the coach and their program, so one would only
+          restate what the reader can see. Same component as /clinics and the
+          home page, so the eight testimonials cannot drift apart. */}
+      <section id="testimonials" aria-label="What coaches say about High Level Throwing">
+        <div className="section-head">
+          <div className="section-tag">What Coaches Say</div>
+        </div>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <TestimonialSlider />
+        </div>
+      </section>
     </>
   );
 }
