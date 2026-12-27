@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isIndexableProduct } from "@/lib/indexable";
 import { notFound } from "next/navigation";
 import { isShopifyConfigured } from "@/lib/shopify/client";
 import { getProductByHandle } from "@/lib/shopify/products";
@@ -47,7 +48,10 @@ export async function generateMetadata({
   const image = product.featuredImage?.url;
   const url = `${SITE_URL}/products/${encodeURIComponent(product.handle)}`;
 
-  const unlisted = UNLISTED_PARTNER_GUIDES.has(product.handle);
+  // Dead clinic sessions carry noindex. Dropping them from the sitemap stops
+  // Google finding new ones; noindex is what clears out what it already has.
+  // Same rule as the sitemap, from one place, so the two cannot disagree.
+  const unlisted = UNLISTED_PARTNER_GUIDES.has(product.handle) || !isIndexableProduct(product);
 
   return {
     title,

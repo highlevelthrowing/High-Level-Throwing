@@ -5,6 +5,7 @@ import { getProducts } from "@/lib/shopify/products";
 import { getClinics } from "@/lib/clinics";
 import { getArticles } from "@/lib/shopify/articles";
 import { ARTICLE_PATHS } from "@/lib/articles";
+import { isIndexableProduct } from "@/lib/indexable";
 
 // Rebuilt daily — the clinic schedule and catalogue move often enough that a
 // build-time snapshot would go stale between deploys.
@@ -28,6 +29,7 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
   { path: "/shipping", priority: 0.2, changeFrequency: "yearly" },
   { path: "/refund-policy", priority: 0.2, changeFrequency: "yearly" },
 ];
+
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -78,6 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (isShopifyConfigured()) {
     const products = await getProducts(250).catch(() => []);
     for (const product of products) {
+      if (!isIndexableProduct(product)) continue;
       entries.push({
         url: `${SITE_URL}/products/${encodeURIComponent(product.handle)}`,
         lastModified: now,
