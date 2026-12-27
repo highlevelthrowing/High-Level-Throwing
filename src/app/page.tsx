@@ -216,31 +216,6 @@ export default async function Home() {
         <p>Everything you need to build the complete Throwing Athlete.</p>
       </section>
 
-      {/* The Lightning Ball film from the product page. preload="none" with a
-          poster means a phone downloads nothing until someone presses play --
-          the frame they see is a 1920x1080 still, not 7MB of video. 720p rather
-          than the 1080p source for the same reason. */}
-      <section id="lightning-film" aria-labelledby="lightning-film-title">
-        <div className="section-head">
-          <div className="section-tag">Lightning Ball</div>
-          <h2 id="lightning-film-title">Built for the Throwing Athlete</h2>
-        </div>
-        <div style={{ maxWidth: 880, margin: "0 auto" }}>
-          <video
-            controls
-            preload="none"
-            playsInline
-            poster="https://cdn.shopify.com/s/files/1/0771/2948/2547/files/preview_images/71cd20ff44b74dc8ae553f6cf7add24f.thumbnail.0000000000.jpg?v=1718127681"
-            style={{ width: "100%", height: "auto", display: "block", borderRadius: 10, background: "#000" }}
-          >
-            <source
-              src="https://cdn.shopify.com/videos/c/vp/71cd20ff44b74dc8ae553f6cf7add24f/71cd20ff44b74dc8ae553f6cf7add24f.HD-720p-4.5Mbps-30312794.mp4"
-              type="video/mp4"
-            />
-          </video>
-        </div>
-      </section>
-
       <section id="services">
         <div className="section-head">
           <div className="section-tag">What We Offer</div>
@@ -321,30 +296,36 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Sits below the services grid rather than under the hero: the offer leads,
+          the film backs it up. preload="none" with a poster means a phone downloads nothing until someone presses play --
+          the frame they see is a 1920x1080 still, not 7MB of video. 720p rather
+          than the 1080p source for the same reason. */}
+      <section id="lightning-film" aria-labelledby="lightning-film-title">
+        <div className="section-head">
+          <div className="section-tag">Lightning Ball</div>
+          <h2 id="lightning-film-title">Built for the Throwing Athlete</h2>
+        </div>
+        <div style={{ maxWidth: 880, margin: "0 auto" }}>
+          <video
+            controls
+            preload="none"
+            playsInline
+            poster="https://cdn.shopify.com/s/files/1/0771/2948/2547/files/preview_images/71cd20ff44b74dc8ae553f6cf7add24f.thumbnail.0000000000.jpg?v=1718127681"
+            style={{ width: "100%", height: "auto", display: "block", borderRadius: 10, background: "#000" }}
+          >
+            <source
+              src="https://cdn.shopify.com/videos/c/vp/71cd20ff44b74dc8ae553f6cf7add24f/71cd20ff44b74dc8ae553f6cf7add24f.HD-720p-4.5Mbps-30312794.mp4"
+              type="video/mp4"
+            />
+          </video>
+        </div>
+      </section>
+
       <section id="bundles">
         <div className="section-head">
           <div className="section-tag">Featured Bundles</div>
           <h2>Shop Training Equipment</h2>
           <p>Baseball &amp; Softball Bundles with video drills and tutorials.</p>
-        </div>
-
-        {/* The four-ball film, next to the thing it sells. Same treatment as
-            the hero video: preload="none" behind a poster, so scrolling past it
-            costs a phone nothing. */}
-        <div style={{ maxWidth: 760, margin: "0 auto 40px" }}>
-          <video
-            controls
-            preload="none"
-            playsInline
-            poster="https://cdn.shopify.com/s/files/1/0771/2948/2547/files/preview_images/bdea288d25454b6bbfe195dafbcf7f1d.thumbnail.0000000000.jpg?v=1718127976"
-            aria-label="Lightning Ball plyo set \u2014 all four weighted balls"
-            style={{ width: "100%", height: "auto", display: "block", borderRadius: 10, background: "#000" }}
-          >
-            <source
-              src="https://cdn.shopify.com/videos/c/vp/bdea288d25454b6bbfe195dafbcf7f1d/bdea288d25454b6bbfe195dafbcf7f1d.HD-720p-3.0Mbps-30312985.mp4"
-              type="video/mp4"
-            />
-          </video>
         </div>
 
         {!shopifyReady && (
