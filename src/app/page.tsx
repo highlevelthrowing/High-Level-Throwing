@@ -328,6 +328,25 @@ export default async function Home() {
           <p>Baseball &amp; Softball Bundles with video drills and tutorials.</p>
         </div>
 
+        {/* The four-ball film, next to the thing it sells. Same treatment as
+            the hero video: preload="none" behind a poster, so scrolling past it
+            costs a phone nothing. */}
+        <div style={{ maxWidth: 760, margin: "0 auto 40px" }}>
+          <video
+            controls
+            preload="none"
+            playsInline
+            poster="https://cdn.shopify.com/s/files/1/0771/2948/2547/files/preview_images/bdea288d25454b6bbfe195dafbcf7f1d.thumbnail.0000000000.jpg?v=1718127976"
+            aria-label="Lightning Ball plyo set \u2014 all four weighted balls"
+            style={{ width: "100%", height: "auto", display: "block", borderRadius: 10, background: "#000" }}
+          >
+            <source
+              src="https://cdn.shopify.com/videos/c/vp/bdea288d25454b6bbfe195dafbcf7f1d/bdea288d25454b6bbfe195dafbcf7f1d.HD-720p-3.0Mbps-30312985.mp4"
+              type="video/mp4"
+            />
+          </video>
+        </div>
+
         {!shopifyReady && (
           <div className="calc-card" style={{ textAlign: "center", maxWidth: 560 }}>
             <p style={{ color: "var(--muted)" }}>
@@ -379,18 +398,6 @@ export default async function Home() {
         )}
       </section>
 
-      {/* Social proof before the ask. The same slider /clinics uses, so the
-          testimonials stay in one place and cannot drift apart. */}
-      <section id="testimonials" aria-labelledby="testimonials-title">
-        <div className="section-head">
-          <div className="section-tag">What Coaches Say</div>
-          <h2 id="testimonials-title">Trusted by Coaches and Programs</h2>
-        </div>
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          <TestimonialSlider />
-        </div>
-      </section>
-
       <section id="integration" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="section-head">
           <div className="section-tag">Full Integration</div>
@@ -430,6 +437,21 @@ export default async function Home() {
       </section>
 
       <TrustedByLogos />
+
+      {/* Last on the page: the reader has seen the offer, the equipment and the
+          integration tiers, so the coaches vouching for it close the case
+          rather than interrupting it. Same component /clinics uses, so the
+          testimonials cannot drift between the two pages. */}
+      <section id="testimonials" aria-labelledby="testimonials-title">
+        <div className="section-head">
+          <div className="section-tag">What Coaches Say</div>
+          <h2 id="testimonials-title">Trusted by Coaches and Programs</h2>
+        </div>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <TestimonialSlider />
+        </div>
+      </section>
+
     </div>
   );
 }
