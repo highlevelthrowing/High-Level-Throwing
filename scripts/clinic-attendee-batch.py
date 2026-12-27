@@ -88,14 +88,23 @@ Capture it with the Shopify MCP:
 Paginate the orders with pageInfo/endCursor -- `first:` is capped at 50.
 """
 
-MONTHS = {m: i for i, m in enumerate(
-    ["january", "february", "march", "april", "may", "june", "july",
-     "august", "september", "october", "november", "december"], 1)}
+_FULL_MONTHS = ["january", "february", "march", "april", "may", "june", "july",
+                "august", "september", "october", "november", "december"]
+MONTHS = {m: i for i, m in enumerate(_FULL_MONTHS, 1)}
+# Abbreviated forms ("dec", "jan") resolve to the same month number as the
+# full name. "may" has no distinct abbreviation so it is already covered.
+MONTHS.update({m[:3]: i for i, m in enumerate(_FULL_MONTHS, 1)})
 
-# "Sunday, November 15th", "Saturday, December 5th", "Tuesday, December 29th"
+# Matches "Sunday, November 15th", "Saturday, December 5th", "Saturday Dec 19th".
+# The weekday/comma prefix is optional -- at least one Clovis, CA session title
+# ("Saturday Dec 19th", no comma) omits it, and that silently dropped the whole
+# clinic from the post-clinic batch with no warning (cost Clovis on 2026-12-23).
+# The month also accepts the 3-letter abbreviation, not just the full name --
+# "Dec 19th" previously matched nothing at all since only full names were in
+# the alternation.
 DATE_RE = re.compile(
-    r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s*,\s*"
-    r"(" + "|".join(MONTHS) + r")\s+(\d{1,2})(?:st|nd|rd|th)?",
+    r"(?:(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s*,?\s+)?"
+    r"(" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\s+(\d{1,2})(?:st|nd|rd|th)?",
     re.IGNORECASE)
 
 
