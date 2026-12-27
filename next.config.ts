@@ -196,6 +196,14 @@ const nextConfig: NextConfig = {
        * whose Shopify name does not match the native route.
        */
       { source: "/pages/about-us", destination: "/about", permanent: true },
+      /**
+       * /pages/training is the old home of the remote training programs, which
+       * are the video assessments -- Austin confirmed the mapping. Google showed
+       * it 2,298 times last quarter against a frame onto the old theme with no
+       * <h1>, so that visibility was landing on a page that could not describe
+       * itself. /video-assessment is the page that sells the same thing.
+       */
+      { source: "/pages/training", destination: "/video-assessment", permanent: true },
       // Everything else Shopify owns that this domain used to answer for, and
       // that customer emails, marketing links and ads still point at:
       //   /orders/<token>   order status page in every confirmation email
