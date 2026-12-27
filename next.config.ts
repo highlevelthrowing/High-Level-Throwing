@@ -184,6 +184,18 @@ const nextConfig: NextConfig = {
       ...["leaderboard", "velocity-tracker", "contact", "shipping", "refund-policy", "privacy-policy", "terms-of-service"].map(
         (h) => ({ source: `/pages/${h}`, destination: `/${h}`, permanent: true }),
       ),
+      /**
+       * /pages/about-us was splitting the About page's search visibility with
+       * /about: Google showed the two 2,834 and 3,182 times last quarter, and
+       * the one taking nearly half the impressions is a frame onto the old
+       * Shopify theme with 411 words, no <h1> and no structured data, against
+       * /about's 1,021 words. It also self-canonicalised, so it was asking to
+       * be indexed in its own right rather than pointing at the real page.
+       *
+       * Kept separate from the list above only because it is the one handle
+       * whose Shopify name does not match the native route.
+       */
+      { source: "/pages/about-us", destination: "/about", permanent: true },
       // Everything else Shopify owns that this domain used to answer for, and
       // that customer emails, marketing links and ads still point at:
       //   /orders/<token>   order status page in every confirmation email
