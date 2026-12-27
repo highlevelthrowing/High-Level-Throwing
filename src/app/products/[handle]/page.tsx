@@ -54,7 +54,19 @@ export async function generateMetadata({
   const unlisted = UNLISTED_PARTNER_GUIDES.has(product.handle) || !isIndexableProduct(product);
 
   return {
-    title,
+    /**
+     * A deliberate SEO title owns the whole tag; the product's own name still
+     * goes through the layout template.
+     *
+     * The template prepends "High Level Throwing® | " -- 23 of the ~60
+     * characters Google shows. On a brand search that is fine, the searcher
+     * already knows the name. On "pitching bands" it spends a third of the
+     * headline before saying anything the searcher typed, which is how that
+     * query took 306 impressions and one click. Where an SEO title is set in
+     * Shopify it leads with the search term and carries the brand itself, so
+     * `absolute` keeps the template from pushing it out of view.
+     */
+    title: product.seo?.title?.trim() ? { absolute: product.seo.title.trim() } : title,
     description,
     // A canonical on a noindex page tells Google the page is the preferred
     // version of itself, which is the opposite of the intent here.

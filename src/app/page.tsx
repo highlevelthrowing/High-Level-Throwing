@@ -296,30 +296,6 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Sits below the services grid rather than under the hero: the offer leads,
-          the film backs it up. preload="none" with a poster means a phone downloads nothing until someone presses play --
-          the frame they see is a 1920x1080 still, not 7MB of video. 720p rather
-          than the 1080p source for the same reason. */}
-      <section id="lightning-film" aria-labelledby="lightning-film-title">
-        <div className="section-head">
-          <div className="section-tag">Lightning Ball</div>
-          <h2 id="lightning-film-title">Built for the Throwing Athlete</h2>
-        </div>
-        <div style={{ maxWidth: 880, margin: "0 auto" }}>
-          <video
-            controls
-            preload="none"
-            playsInline
-            poster="https://cdn.shopify.com/s/files/1/0771/2948/2547/files/preview_images/71cd20ff44b74dc8ae553f6cf7add24f.thumbnail.0000000000.jpg?v=1718127681"
-            style={{ width: "100%", height: "auto", display: "block", borderRadius: 10, background: "#000" }}
-          >
-            <source
-              src="https://cdn.shopify.com/videos/c/vp/71cd20ff44b74dc8ae553f6cf7add24f/71cd20ff44b74dc8ae553f6cf7add24f.HD-720p-4.5Mbps-30312794.mp4"
-              type="video/mp4"
-            />
-          </video>
-        </div>
-      </section>
 
       <section id="bundles">
         <div className="section-head">
@@ -377,6 +353,30 @@ export default async function Home() {
             </div>
           </>
         )}
+      </section>
+
+      {/* Directly under Shop Equipment, so the film follows the products it shows. preload="none" with a poster means a phone downloads nothing until someone presses play --
+          the frame they see is a 1920x1080 still, not 7MB of video. 720p rather
+          than the 1080p source for the same reason. */}
+      <section id="lightning-film" aria-labelledby="lightning-film-title">
+        <div className="section-head">
+          <div className="section-tag">Lightning Ball</div>
+          <h2 id="lightning-film-title">Built for the Throwing Athlete</h2>
+        </div>
+        <div style={{ maxWidth: 880, margin: "0 auto" }}>
+          <video
+            controls
+            preload="none"
+            playsInline
+            poster="https://cdn.shopify.com/s/files/1/0771/2948/2547/files/preview_images/71cd20ff44b74dc8ae553f6cf7add24f.thumbnail.0000000000.jpg?v=1718127681"
+            style={{ width: "100%", height: "auto", display: "block", borderRadius: 10, background: "#000" }}
+          >
+            <source
+              src="https://cdn.shopify.com/videos/c/vp/71cd20ff44b74dc8ae553f6cf7add24f/71cd20ff44b74dc8ae553f6cf7add24f.HD-720p-4.5Mbps-30312794.mp4"
+              type="video/mp4"
+            />
+          </video>
+        </div>
       </section>
 
       <section id="integration" style={{ borderBottom: "1px solid var(--border)" }}>
