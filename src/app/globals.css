@@ -819,6 +819,10 @@ width:8px;height:8px;box-sizing:content-box;padding:18px 8px;margin:-18px 0;bord
 }
 .home .trusted-by{position:relative;}
 .home section.cta-final{border-bottom:none;}
+/* The film block runs straight on from Shop Equipment -- it is the product the
+   section above sells, not a new subject -- so it does not take the lime bar.
+   Scoped to this one section; every other block keeps the divider. */
+.home section#lightning-film::before{display:none;}
 
 /* The homepage hero eyebrow reads in the light blue rather than the pink
    accent the other pages use. */
