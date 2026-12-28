@@ -3,26 +3,29 @@
 import { useEffect } from "react";
 
 /**
- * Hands the leaderboard over from the server-rendered rows to the live widget
- * without the content ever disappearing.
+ * Hands the leaderboard over from the server-rendered rows to the live widget.
  *
- * The widget does not render progressively. On init it overwrites its
- * container with its own shell and a "Loading..." row, and only fills in real
- * rows when three API calls come back. So simply server-rendering into that
- * container produced: rows instantly -> blank "Loading..." for about a second
- * -> rows again. A flash of *disappearing* content is worse than a single
- * wait, so the two renders are kept apart instead.
+ * The widget is not progressive: on init it replaces its container with a
+ * shell -- filters, search box, an empty table -- and only fills in rows once
+ * three API calls return. Hiding the whole container until rows arrived meant
+ * the filters and the search box were missing for that entire wait, which on a
+ * slow connection ran to half a minute. Showing it immediately instead meant a
+ * blank "Loading..." table sitting under the server rows.
  *
- * The server rows live in their own element. The widget's container starts
- * hidden and is revealed only once it has actually painted rows -- at which
- * moment the server copy is removed. One swap, no gap, and nothing moves on
- * the page because the two renders use identical markup.
+ * So the split is now by part, not by whole:
  *
- * If the widget never loads or its API is down, the server rows simply stay.
- * That is a better failure than today's empty frame.
+ *  - The widget's SHELL is shown as soon as the script has built it, so the
+ *    search box and filters are usable without waiting on any network call.
+ *  - The widget's own empty TABLE and CARDS stay hidden, and the server rows
+ *    fill that space, until the widget actually has rows to show.
+ *
+ * One swap, no gap, no dead controls. If the widget never loads or its API is
+ * down, the server rows simply stay -- a better failure than an empty frame.
  */
 const SSR_ID = "vt-ssr-leaderboard";
 const WIDGET_ID = "vt-leaderboard-block";
+/** Hides only the widget's own rows. Defined in globals.css. */
+const ROWS_HIDDEN = "vt-rows-pending";
 
 export default function LeaderboardHandoff() {
   useEffect(() => {
@@ -30,22 +33,37 @@ export default function LeaderboardHandoff() {
     const widget = document.getElementById(WIDGET_ID);
     if (!ssr || !widget) return;
 
-    /** A real row, not the widget's "Loading..." / "No submissions yet" placeholder. */
+    /** The shell exists once the widget has written its filters into the page. */
+    const shellReady = () => !!widget.querySelector("#vtw-search");
+
+    /** Real rows, not the widget's "Loading..." / "No submissions yet" placeholder. */
     const widgetHasRows = () =>
       widget.querySelectorAll(".vtw-table tbody tr").length > 0 &&
       !widget.querySelector(".vtw-empty");
 
+    let shellShown = false;
     let done = false;
-    const swap = () => {
-      if (done || !widgetHasRows()) return false;
-      done = true;
-      widget.style.removeProperty("display");
-      ssr.remove();
-      stop();
-      return true;
+
+    const tick = () => {
+      // Step one: reveal the controls the moment they exist, keeping the
+      // widget's empty table hidden so it does not duplicate the server rows.
+      if (!shellShown && shellReady()) {
+        shellShown = true;
+        widget.classList.add(ROWS_HIDDEN);
+        widget.style.removeProperty("display");
+      }
+      // Step two: once real rows land, drop the server copy and unhide them.
+      if (!done && widgetHasRows()) {
+        done = true;
+        widget.classList.remove(ROWS_HIDDEN);
+        ssr.remove();
+        stop();
+        return true;
+      }
+      return false;
     };
 
-    const observer = new MutationObserver(() => void swap());
+    const observer = new MutationObserver(() => void tick());
 
     /**
      * The observer alone is not enough. A load where it missed the mutation
@@ -53,17 +71,18 @@ export default function LeaderboardHandoff() {
      * leaderboards, 200 rows. Polling costs nothing and removes that failure
      * mode entirely; the observer just makes the usual case instant.
      */
-    const poll = setInterval(() => void swap(), 200);
+    const poll = setInterval(() => void tick(), 150);
 
     /**
-     * Last resort. Reveal the widget so its filters and any error are
-     * reachable -- but only drop the server rows if the widget actually has
-     * rows to replace them with. Revealing without removing is what produced
-     * the duplicate, so the two are never separated when real rows exist.
+     * Last resort. Show the widget whatever state it reached, so its filters
+     * and any error message are reachable -- but only drop the server rows if
+     * it actually has rows to replace them with. Revealing without removing is
+     * what produced the duplicate, so the two are never separated.
      */
     const failsafe = setTimeout(() => {
       if (done) return;
-      if (!swap()) {
+      if (!tick()) {
+        widget.classList.add(ROWS_HIDDEN);
         widget.style.removeProperty("display");
         stop();
       }
@@ -76,7 +95,7 @@ export default function LeaderboardHandoff() {
     }
 
     observer.observe(widget, { childList: true, subtree: true });
-    swap(); // the widget may have finished before this effect ran
+    tick(); // the widget may have finished before this effect ran
 
     return stop;
   }, []);

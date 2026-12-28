@@ -1519,3 +1519,11 @@ html body.klaviyo-prevent-body-scrolling{
   .pillar-card,
   .tier-card{padding:22px 20px;}
 }
+
+/* While the velocity widget has its shell but not its data, its own empty
+   table and card list are hidden and the server-rendered rows stand in. Only
+   the rows are hidden -- the filters and search box above them stay usable, so
+   they no longer wait on three API calls to appear. See LeaderboardHandoff. */
+#vt-leaderboard-block.vt-rows-pending .vtw-table-wrap,
+#vt-leaderboard-block.vt-rows-pending .vtw-cards,
+#vt-leaderboard-block.vt-rows-pending #vtw-footer{display:none;}
