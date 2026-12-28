@@ -94,6 +94,10 @@ MONTHS = {m: i for i, m in enumerate(_FULL_MONTHS, 1)}
 # Abbreviated forms ("dec", "jan") resolve to the same month number as the
 # full name. "may" has no distinct abbreviation so it is already covered.
 MONTHS.update({m[:3]: i for i, m in enumerate(_FULL_MONTHS, 1)})
+# September also appears as the 4-letter "sept" (e.g. "Sept 20th"), which the
+# 3-letter rule above doesn't cover -- that silently dropped San Bernardino, CA
+# (6 products, Sept 18 & 20, 2026) from every clinic flow with no warning.
+MONTHS["sept"] = MONTHS["sep"]
 
 # Matches "Sunday, November 15th", "Saturday, December 5th", "Saturday Dec 19th".
 # The weekday/comma prefix is optional -- at least one Clovis, CA session title
@@ -122,6 +126,9 @@ def clinic_location(title):
     return re.sub(r"\s*[-–]\s*$", "", t).strip().lower()
 
 
+YEAR_RE = re.compile(r"\b(20\d{2})\b")
+
+
 def resolve_date(title, created_at):
     """Clinic date from the title, with the year inferred from createdAt.
 
@@ -131,6 +138,17 @@ def resolve_date(title, created_at):
     Newtown created 11-02 + "November 15th" -> 2026-11-15; Warminster created
     11-01 + "January 23rd" -> 2027-01-23.
 
+    EXCEPT: when the title carries an explicit 4-digit year ("Des Moines, IA
+    2026 Session 1"), that year wins outright instead of being inferred. A
+    clinic booked far enough ahead has a created_at from the year before its
+    own month/day -- e.g. Des Moines IA 2026, created 2025-08-12 for "August
+    15th", satisfies `cand >= created` at year=2025 (Aug 15 2025 is after Aug
+    12 2025) and silently returns the WRONG year despite the title saying
+    2026 in plain text. Found 2026-12-28: 8 locations (Des Moines IA, Waco TX,
+    Viera FL, Kent WA, Chino CA, Needham MA, Stallings NC, Indianapolis IN)
+    were all mis-resolved a full year early this way, dropping every one of
+    them out of the 2026 post-clinic cohort with no warning.
+
     Returns None for dateless titles (Coach Access), which inherit from their
     location group in build_cohort().
     """
@@ -138,6 +156,12 @@ def resolve_date(title, created_at):
     if not m:
         return None
     month, day = MONTHS[m.group(1).lower()], int(m.group(2))
+    ym = YEAR_RE.search(title)
+    if ym:
+        try:
+            return dt.date(int(ym.group(1)), month, day)
+        except ValueError:          # e.g. Feb 30 in a malformed title
+            return None
     created = dt.datetime.fromisoformat(created_at.replace("Z", "+00:00")).date()
     for year in (created.year, created.year + 1):
         try:

@@ -91,6 +91,21 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Its own section above the staff. The poster is Vimeo's own thumbnail
+          saved locally, the same way the founder video does it -- VideoEmbed
+          renders nothing but a bare play arrow when no poster is passed, and
+          i.vimeocdn.com is not an allowed image host here anyway. The iframe is
+          only created on click, so the page costs nothing until someone plays. */}
+      <section id="about-video" aria-label="High Level Throwing video">
+        <div style={{ maxWidth: 880, margin: "0 auto" }}>
+          <VideoEmbed
+            vimeoId="956690529"
+            title="High Level Throwing® — What We Offer"
+            poster="/images/about-promo-video-poster.jpg"
+          />
+        </div>
+      </section>
+
       <section id="staff">
         <div className="section-head">
           <div className="section-tag">Staff</div>
