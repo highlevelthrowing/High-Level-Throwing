@@ -823,6 +823,10 @@ width:8px;height:8px;box-sizing:content-box;padding:18px 8px;margin:-18px 0;bord
    section above sells, not a new subject -- so it does not take the lime bar.
    Scoped to this one section; every other block keeps the divider. */
 .home section#lightning-film::before{display:none;}
+/* The hairline left over once the bar was gone belongs to the section ABOVE --
+   every section carries a border-bottom. :has() targets whichever block
+   precedes the film, so this keeps working if the film is moved again. */
+.home section:has(+ #lightning-film){border-bottom:none;}
 
 /* The homepage hero eyebrow reads in the light blue rather than the pink
    accent the other pages use. */
